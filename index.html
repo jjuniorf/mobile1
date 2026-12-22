@@ -533,7 +533,7 @@ img{display:block}
 .shield-badge.off{border-color:rgba(255,190,90,.4);color:#ffe4b5}
 .shield-badge.off .sb-icon{filter:grayscale(.3)}
 
-/* ================= SEASONS & EPISODES ================= */
+/* ================= SEASONS & EPISODES (legacy, movie path unused) ================= */
 .seasons-section{margin-bottom:26px}
 .season-chips{padding:0 0 12px 0;margin:0}
 .season-chips .chip{padding:7px 13px;font-size:12px}
@@ -596,6 +596,116 @@ img{display:block}
   padding:calc(12px + env(safe-area-inset-top)) 16px 12px;text-align:center;
 }
 .key-banner b{color:#fff}
+
+/* ================= TV DETAIL (screenshot UI) ================= */
+.tv-detail{position:relative}
+.tvd-hero{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#0d0d12}
+.tvd-gallery{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.tvd-gallery::-webkit-scrollbar{display:none}
+.tvd-slide{flex:0 0 100%;height:100%;scroll-snap-align:start}
+.tvd-slide img{width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.tvd-hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,5,8,.55) 0%,rgba(5,5,8,0) 30%,rgba(5,5,8,0) 55%,rgba(5,5,8,.72) 86%,var(--bg) 100%)}
+.tvd-logo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;
+  max-width:80%;max-height:30%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 4px 18px rgba(0,0,0,.65))}
+.tvd-title-overlay{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;
+  font-size:27px;font-weight:900;letter-spacing:-.8px;line-height:1.05;text-align:center;
+  text-shadow:0 4px 20px rgba(0,0,0,.8)}
+.tvd-topbar{position:absolute;top:calc(12px + env(safe-area-inset-top));left:0;right:0;z-index:5;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;pointer-events:none}
+.tvd-topbar button{pointer-events:auto}
+.tvd-ico-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  transition:transform .15s ease,background .2s}
+.tvd-ico-btn:active{transform:scale(.92);background:rgba(0,0,0,.72)}
+.tvd-ico-btn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tvd-top-right{display:flex;gap:8px}
+.tvd-counter{position:absolute;right:14px;top:calc(60px + env(safe-area-inset-top));z-index:5;
+  font-size:11px;font-weight:800;letter-spacing:.2px;color:#fff;
+  background:rgba(0,0,0,.62);padding:4px 9px;border-radius:8px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tvd-counter[hidden],.tvd-season-list[hidden],.tvd-panel[hidden]{display:none}
+
+.tvd-body{padding:14px 16px 0;position:relative;z-index:3;margin-top:-6px}
+.tvd-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#d8d8e2;font-weight:600}
+.tvd-meta .tvd-year{font-weight:750;color:#fff}
+.tvd-badge{font-size:11px;font-weight:750;letter-spacing:.2px;padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.28);color:#dcdce6}
+.tvd-badge.hd{font-size:10px;padding:2px 5px;background:rgba(255,255,255,.12);border-color:transparent}
+.tvd-star{color:#f6c453;font-weight:800}
+.tvd-divider{width:1px;height:14px;background:rgba(255,255,255,.2);margin:0 2px}
+.tvd-awards{display:inline-flex;gap:6px;align-items:center}
+.tvd-awards svg{width:15px;height:15px}
+.tvd-genres{margin-top:10px;font-size:13px;color:#a9a9b8;font-weight:600}
+.tvd-genres span+span::before{content:" · ";color:#6c6c7c}
+.tvd-play{margin-top:16px;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
+  background:#fff;color:#08080b;border-radius:12px;padding:15px 18px;
+  font-size:15px;font-weight:800;letter-spacing:-.2px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s ease,opacity .15s}
+.tvd-play:active{transform:scale(.985);opacity:.92}
+.tvd-play svg{width:17px;height:17px;fill:#08080b}
+.tvd-desc{margin:16px 0 0;font-size:13.5px;line-height:1.6;color:#b9b9c7;font-weight:450}
+.tvd-desc.clamped{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tvd-readmore{display:inline-block;margin-top:6px;font-size:13px;font-weight:750;color:#fff}
+.tvd-cast{margin:14px 0 0;font-size:12.5px;line-height:1.55;color:#a9a9b8}
+.tvd-cast b,.tvd-created b{color:#d7d7e2;font-weight:750;margin-right:6px}
+.tvd-created{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:#a9a9b8}
+.tvd-actions{display:flex;align-items:center;gap:10px;margin:18px 0 6px}
+.tvd-mylist{display:inline-flex;align-items:center;gap:7px;padding:10px 14px;border-radius:10px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  font-size:12.5px;font-weight:750;color:#e8e8f0;transition:transform .15s,background .2s,border-color .2s,color .2s}
+.tvd-mylist:active{transform:scale(.96)}
+.tvd-mylist svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tvd-mylist .ml-check{display:none}
+.tvd-mylist.on .ml-check{display:block}
+.tvd-mylist.on .ml-plus{display:none}
+.tvd-mylist.on{background:rgba(255,59,92,.16);border-color:rgba(255,59,92,.45);color:#ffd0d9}
+
+.tvd-tabs{display:flex;gap:22px;margin-top:18px;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.07);
+  position:sticky;top:0;z-index:6;background:var(--bg)}
+.tvd-tab{position:relative;padding:12px 2px;font-size:14px;font-weight:700;color:#8b8b9a;letter-spacing:-.1px}
+.tvd-tab.active{color:#fff}
+.tvd-tab.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2.5px;border-radius:3px;background:var(--accent)}
+.tvd-panel{padding:14px 16px 0}
+
+.tvd-season-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tvd-season-menu{position:relative}
+.tvd-season-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:10px;
+  background:var(--surface2);border:1px solid var(--line);font-size:12.5px;font-weight:750;color:#fff}
+.tvd-season-btn svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.tvd-season-btn.open svg{transform:rotate(180deg)}
+.tvd-ep-total{font-size:12px;color:var(--muted);font-weight:600}
+.tvd-season-list{position:absolute;top:calc(100% + 6px);left:0;z-index:20;min-width:140px;max-height:220px;overflow-y:auto;
+  background:#1b1b24;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px;
+  box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.tvd-season-list button{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:8px;font-size:12.5px;font-weight:650;color:#d5d5e0}
+.tvd-season-list button.active{background:rgba(255,59,92,.16);color:#fff}
+.tvd-season-list button:active{background:rgba(255,255,255,.08)}
+
+.tvd-dots{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 10px;min-height:6px}
+.tvd-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);transition:background .2s,transform .2s}
+.tvd-dot.active{background:#fff;transform:scale(1.15)}
+
+.tvd-pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.tvd-pager::-webkit-scrollbar{display:none}
+.tvd-page{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.tvd-ep{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px;text-align:left;width:100%;transition:transform .15s,background .2s}
+.tvd-ep:active{transform:scale(.985);background:var(--surface2)}
+.tvd-ep-thumb{flex:0 0 96px;height:58px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1c1c26,#2b2b3a);position:relative}
+.tvd-ep-thumb img{width:100%;height:100%;object-fit:cover}
+.tvd-ep-info{flex:1;min-width:0}
+.tvd-ep-title{font-size:12.5px;font-weight:750;color:#fff;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tvd-ep-meta{margin-top:3px;font-size:11px;color:var(--muted);font-weight:600}
+.tvd-ep-play{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.35);background:transparent}
+.tvd-ep-play svg{width:13px;height:13px;fill:#fff;margin-left:2px}
+
+.tvd-recs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.tvd-detail-list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tvd-detail-row{display:flex;justify-content:space-between;gap:14px;padding:11px 13px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.05)}
+.tvd-detail-row:last-child{border-bottom:0}
+.tvd-detail-row span{color:var(--muted);font-weight:600;flex:0 0 auto}
+.tvd-detail-row b{color:#e6e6ee;font-weight:650;text-align:right}
 
 body.locked{overflow:hidden}
 body.loading-active{overflow:hidden}
@@ -744,7 +854,7 @@ const MOVIE_SERVERS = [
 
 const TV_SERVERS = [
   { name: 'Server 1', url: 'https://cinesrc.st/embed/tv/{id}?s={season}&e={episode}' },
-  { name: 'Server 2', url: 'https://vidcore.org/embed/tv/{id}/{season}/{episode}' },
+  { name: 'Server 2', url: '' },
   { name: 'Server 3', url: 'https://framextv.xyz/embed/{id}/{season}/{episode}' },
   { name: 'Server 4', url: '' },
 ];
@@ -1379,6 +1489,7 @@ let currentItem = null;
 
 async function openDetail(id, type, autoPlay = false) {
   stopInline();
+  $('#sheetClose').style.display = '';
 
   sheet.classList.add('open');
   document.body.classList.add('locked');
@@ -1386,7 +1497,13 @@ async function openDetail(id, type, autoPlay = false) {
   sheetScroll.innerHTML = `<div class="sheet-loading"><div class="spinner"></div></div>`;
 
   try {
-    const d = await api(`/${type}/${id}`, { append_to_response: 'recommendations' });
+    const append = type === 'tv'
+      ? 'recommendations,credits,content_ratings,images'
+      : 'recommendations';
+    const params = { append_to_response: append };
+    if (type === 'tv') params.include_image_language = 'en,null';
+
+    const d = await api(`/${type}/${id}`, params);
     renderDetail(d, type);
 
     if (autoPlay) {
@@ -1398,6 +1515,9 @@ async function openDetail(id, type, autoPlay = false) {
 }
 
 function renderDetail(d, type) {
+  if (type === 'tv') { renderTVDetail(d, type); return; }
+  $('#sheetClose').style.display = '';
+
   currentItem = norm(d, type);
   const item = currentItem;
 
@@ -1483,7 +1603,374 @@ function renderDetail(d, type) {
 }
 
 /* =====================================================================
-   SEASONS & EPISODES
+   TV DETAIL (screenshot UI)
+   ===================================================================== */
+const TV_EP_PER_PAGE = 2;
+
+function renderTVDetail(d, type) {
+  $('#sheetClose').style.display = 'none';
+
+  const item = norm(d, type);
+  currentItem = item;
+
+  const year = item.year;
+  const cr = (d.content_ratings && d.content_ratings.results) || [];
+  const us = cr.find(r => r.iso_3166_1 === 'US') || cr[0];
+  const ratingPill = (us && us.rating) || '';
+  const seasonsCount = d.number_of_seasons || ((d.seasons || []).length);
+  const seasonsLabel = seasonsCount ? `${seasonsCount} Season${seasonsCount > 1 ? 's' : ''}` : '';
+  const genres = (d.genres || []).map(g => g.name);
+  const cast = ((d.credits && d.credits.cast) || []).slice(0, 8).map(c => c.name);
+  const creators = (d.created_by || []).map(c => c.name);
+  const overview = item.overview || 'No overview available.';
+  const on = isFav(item.id, item.type);
+  const showReadMore = overview.length > 160;
+
+  const imgs = d.images || {};
+  let backdrops = (imgs.backdrops || []).filter(b => b && b.file_path);
+  backdrops.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+  backdrops = backdrops.slice(0, 8);
+  if (!backdrops.length) {
+    if (d.backdrop_path) backdrops = [{ file_path: d.backdrop_path }];
+    else if (d.poster_path) backdrops = [{ file_path: d.poster_path }];
+  }
+  const totalImgs = backdrops.length;
+
+  const galleryHTML = backdrops.map(b =>
+    `<div class="tvd-slide"><img src="${img(b.file_path, 'w780')}" alt="" onerror="this.remove()"></div>`
+  ).join('');
+
+  const logos = (imgs.logos || []).filter(l => l && l.file_path);
+  let logoPath = '';
+  if (logos.length) {
+    const en = logos.find(l => l.iso_639_1 === 'en') || logos.find(l => !l.iso_639_1) || logos[0];
+    logoPath = en.file_path;
+  }
+  const logoHTML = logoPath
+    ? `<img class="tvd-logo" src="${img(logoPath, 'w500')}" alt="${esc(item.title)}" onerror="this.remove()">`
+    : `<div class="tvd-title-overlay">${esc(item.title)}</div>`;
+
+  const recs = ((d.recommendations && d.recommendations.results) || [])
+    .slice(0, 12)
+    .map(r => norm(r, 'tv'));
+
+  let usableSeasons = (d.seasons || []).filter(s => s.season_number > 0 && (s.episode_count || 0) > 0);
+  if (!usableSeasons.length) usableSeasons = (d.seasons || []).filter(s => (s.episode_count || 0) > 0);
+  if (!usableSeasons.length) usableSeasons = (d.seasons || []);
+  const firstSeasonNum = usableSeasons.length ? usableSeasons[0].season_number : 1;
+
+  const sandboxAttr = POPUP_SHIELD
+    ? 'sandbox="allow-scripts allow-same-origin allow-forms allow-orientation-lock allow-presentation"'
+    : '';
+
+  const detailRows = [];
+  if (d.original_name && d.original_name !== item.title) detailRows.push(['Original title', d.original_name]);
+  if (d.status) detailRows.push(['Status', d.status]);
+  if (d.first_air_date) detailRows.push(['First air date', formatDate(d.first_air_date)]);
+  if (d.last_air_date) detailRows.push(['Last air date', formatDate(d.last_air_date)]);
+  const nets = (d.networks || []).map(n => n.name).join(', ');
+  if (nets) detailRows.push(['Network', nets]);
+  if (d.origin_country && d.origin_country.length) detailRows.push(['Country', d.origin_country.join(', ')]);
+  if (d.original_language) detailRows.push(['Language', String(d.original_language).toUpperCase()]);
+  const epRuntime = (d.episode_run_time && d.episode_run_time[0]) || null;
+  if (epRuntime) detailRows.push(['Runtime', epRuntime + 'm']);
+  if (d.number_of_episodes) detailRows.push(['Total episodes', String(d.number_of_episodes)]);
+  const comps = (d.production_companies || []).map(c => c.name).slice(0, 3).join(', ');
+  if (comps) detailRows.push(['Production', comps]);
+
+  const seasonListHTML = usableSeasons.map(s =>
+    `<button data-season="${s.season_number}" class="${s.season_number === firstSeasonNum ? 'active' : ''}">Season ${s.season_number}</button>`
+  ).join('');
+
+  sheetScroll.innerHTML = `
+  <div class="tv-detail">
+    <div class="tvd-hero">
+      <div class="tvd-gallery" id="tvdGallery">${galleryHTML}</div>
+      ${logoHTML}
+      <div class="tvd-topbar">
+        <button class="tvd-ico-btn" data-tvd-close aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="tvd-top-right">
+          <button class="tvd-ico-btn" data-tvd-cast aria-label="Cast">
+            <svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v8A1.5 1.5 0 0 1 19.5 16h-15A1.5 1.5 0 0 1 3 14.5z"/><path d="M8 20h8M12 16v4"/><path d="M8.5 10a2 2 0 1 1 4 0"/></svg>
+          </button>
+          <button class="tvd-ico-btn" data-tvd-more aria-label="More">
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#fff" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="#fff" stroke="none"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="tvd-counter" id="tvdCounter" ${totalImgs > 1 ? '' : 'hidden'}>1/${totalImgs || 1}</div>
+    </div>
+
+    <div class="tvd-body">
+      <div class="tvd-meta">
+        ${year ? `<span class="tvd-year">${esc(year)}</span>` : ''}
+        ${ratingPill ? `<span class="tvd-badge">${esc(ratingPill)}</span>` : ''}
+        ${seasonsLabel ? `<span>${esc(seasonsLabel)}</span>` : ''}
+        <span class="tvd-star">★ ${fmt(item.rating)}</span>
+        <span class="tvd-badge hd">HD</span>
+        <span class="tvd-badge hd">CC</span>
+        <span class="tvd-divider"></span>
+        <span class="tvd-awards">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e8c15a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3"/><path d="M12 13v3.5M9.5 20h5M10.2 16.5h3.6v3.5h-3.6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e8c15a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/></svg>
+        </span>
+      </div>
+
+      ${genres.length ? `<div class="tvd-genres">${genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+
+      <button class="tvd-play" id="tvdPlayBtn" data-play-id="${item.id}" data-play-type="tv" data-season="${firstSeasonNum}" data-episode="1">
+        <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <span id="tvdPlayLabel">Play S${firstSeasonNum} E1</span>
+      </button>
+
+      <p class="tvd-desc ${showReadMore ? 'clamped' : ''}" id="tvdDesc">${esc(overview)}</p>
+      ${showReadMore ? `<button class="tvd-readmore" id="tvdReadMore">Read more</button>` : ''}
+
+      ${cast.length ? `<p class="tvd-cast"><b>Cast</b> ${esc(cast.join(', '))}</p>` : ''}
+      ${creators.length ? `<p class="tvd-created"><b>Created by</b> ${esc(creators.join(', '))}</p>` : ''}
+
+      <div class="tvd-actions">
+        <button class="tvd-mylist ${on ? 'on' : ''}" data-fav-sheet>
+          <svg class="ml-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <svg class="ml-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+          <span>My List</span>
+        </button>
+      </div>
+
+      <div class="inline-player" id="inlinePlayer" hidden>
+        <div class="inline-player-frame">
+          <iframe id="embedFrame"
+                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                  allowfullscreen
+                  referrerpolicy="no-referrer"
+                  ${sandboxAttr}></iframe>
+          <button class="shield-badge ${POPUP_SHIELD ? '' : 'off'}" id="shieldBadge" type="button"
+                  title="${POPUP_SHIELD ? 'Pop-up protection is active' : 'Pop-up protection is disabled'}">
+            <span class="sb-icon">🛡️</span>
+            <span class="sb-text">${POPUP_SHIELD ? 'Protected' : 'Unshielded'}</span>
+          </button>
+          <button class="inline-close" id="inlineClose" type="button" aria-label="Close player">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <div class="server-bar" id="serverBar"></div>
+      </div>
+    </div>
+
+    <div class="tvd-tabs" id="tvdTabs">
+      <button class="tvd-tab active" data-tvd-tab="episodes">Episodes</button>
+      <button class="tvd-tab" data-tvd-tab="more">More Like This</button>
+      <button class="tvd-tab" data-tvd-tab="details">Details</button>
+    </div>
+
+    <div class="tvd-panel" data-tvd-panel="episodes">
+      <div class="tvd-season-row">
+        <div class="tvd-season-menu">
+          <button class="tvd-season-btn" id="tvdSeasonBtn">
+            <span id="tvdSeasonLabel">Season ${firstSeasonNum}</span>
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="tvd-season-list" id="tvdSeasonList" hidden>${seasonListHTML}</div>
+        </div>
+        <span class="tvd-ep-total" id="tvdEpTotal"></span>
+      </div>
+      <div class="tvd-dots" id="tvdDots"></div>
+      <div class="tvd-pager" id="tvdPager"></div>
+    </div>
+
+    <div class="tvd-panel" data-tvd-panel="more" hidden>
+      ${recs.length
+        ? `<div class="tvd-recs">${recs.map(cardHTML).join('')}</div>`
+        : `<div class="ep-empty">No recommendations.</div>`}
+    </div>
+
+    <div class="tvd-panel" data-tvd-panel="details" hidden>
+      ${detailRows.length
+        ? `<div class="tvd-detail-list">${detailRows.map(([k, v]) =>
+            `<div class="tvd-detail-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`
+        : `<div class="ep-empty">No extra details.</div>`}
+    </div>
+
+    <div style="height:46px"></div>
+  </div>`;
+
+  /* ---------- wiring ---------- */
+  const gallery = $('#tvdGallery', sheetScroll);
+  const counter = $('#tvdCounter', sheetScroll);
+  if (gallery && counter && totalImgs > 1) {
+    gallery.addEventListener('scroll', () => {
+      const w = gallery.clientWidth || 1;
+      const i = Math.min(totalImgs, Math.round(gallery.scrollLeft / w) + 1);
+      counter.textContent = i + '/' + totalImgs;
+    }, { passive: true });
+  }
+
+  const rm = $('#tvdReadMore', sheetScroll);
+  if (rm) rm.addEventListener('click', () => {
+    const desc = $('#tvdDesc', sheetScroll);
+    if (!desc) return;
+    const clamped = desc.classList.toggle('clamped');
+    rm.textContent = clamped ? 'Read more' : 'Read less';
+  });
+
+  const tabsEl = $('#tvdTabs', sheetScroll);
+  if (tabsEl) {
+    tabsEl.addEventListener('click', e => {
+      const b = e.target.closest('[data-tvd-tab]');
+      if (!b) return;
+      tabsEl.querySelectorAll('.tvd-tab').forEach(t => t.classList.toggle('active', t === b));
+      const name = b.dataset.tvdTab;
+      $$('.tvd-panel', sheetScroll).forEach(p => { p.hidden = p.dataset.tvdPanel !== name; });
+    });
+  }
+
+  const closeBtn = $('[data-tvd-close]', sheetScroll);
+  if (closeBtn) closeBtn.addEventListener('click', closeDetail);
+  const castBtn = $('[data-tvd-cast]', sheetScroll);
+  if (castBtn) castBtn.addEventListener('click', () => toast('Casting is not available'));
+  const moreBtn = $('[data-tvd-more]', sheetScroll);
+  if (moreBtn) moreBtn.addEventListener('click', () => toast('More options coming soon'));
+
+  let currentSeason = firstSeasonNum;
+  const seasonBtn = $('#tvdSeasonBtn', sheetScroll);
+  const seasonList = $('#tvdSeasonList', sheetScroll);
+
+  if (window.__tvdMenuCloser) document.removeEventListener('click', window.__tvdMenuCloser);
+  window.__tvdMenuCloser = ev => {
+    if (ev.target && ev.target.closest && ev.target.closest('.tvd-season-menu')) return;
+    const list = $('#tvdSeasonList', sheetScroll);
+    const btn = $('#tvdSeasonBtn', sheetScroll);
+    if (list) list.hidden = true;
+    if (btn) btn.classList.remove('open');
+  };
+  document.addEventListener('click', window.__tvdMenuCloser);
+
+  if (seasonBtn && seasonList) {
+    seasonBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const openNow = seasonList.hidden;
+      seasonList.hidden = !openNow;
+      seasonBtn.classList.toggle('open', openNow);
+    });
+
+    seasonList.addEventListener('click', e => {
+      const b = e.target.closest('[data-season]');
+      if (!b) return;
+      const sn = Number(b.dataset.season);
+      seasonList.hidden = true;
+      seasonBtn.classList.remove('open');
+      if (sn === currentSeason) return;
+
+      currentSeason = sn;
+      seasonList.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+      const lbl = $('#tvdSeasonLabel', sheetScroll);
+      if (lbl) lbl.textContent = 'Season ' + sn;
+      const playBtn = $('#tvdPlayBtn', sheetScroll);
+      if (playBtn) playBtn.dataset.season = sn;
+      const playLbl = $('#tvdPlayLabel', sheetScroll);
+      if (playLbl) playLbl.textContent = `Play S${sn} E1`;
+
+      loadEpisodesForSeason(item.id, sn);
+    });
+  }
+
+  const pager = $('#tvdPager', sheetScroll);
+  const dotsWrap = $('#tvdDots', sheetScroll);
+
+  if (pager && dotsWrap) {
+    pager.addEventListener('scroll', () => {
+      const w = pager.clientWidth || 1;
+      const idx = Math.round(pager.scrollLeft / w);
+      dotsWrap.querySelectorAll('.tvd-dot').forEach((dot, i) => dot.classList.toggle('active', i === idx));
+    }, { passive: true });
+
+    dotsWrap.addEventListener('click', e => {
+      const dot = e.target.closest('[data-dot]');
+      if (!dot) return;
+      const i = Number(dot.dataset.dot);
+      pager.scrollTo({ left: i * pager.clientWidth, behavior: 'smooth' });
+    });
+
+    pager.addEventListener('click', e => {
+      const ep = e.target.closest('[data-tv-ep]');
+      if (!ep) return;
+      const epNum = Number(ep.dataset.tvEp);
+      playContent(item.id, 'tv', currentSeason, epNum);
+    });
+  }
+
+  if (usableSeasons.length) {
+    loadEpisodesForSeason(item.id, firstSeasonNum);
+  } else if (pager) {
+    pager.innerHTML = `<div class="tvd-page"><div class="ep-empty">No episodes available.</div></div>`;
+  }
+}
+
+async function loadEpisodesForSeason(seriesId, seasonNumber) {
+  const pager = $('#tvdPager');
+  const dotsWrap = $('#tvdDots');
+  const totalEl = $('#tvdEpTotal');
+  if (!pager) return;
+
+  pager.scrollLeft = 0;
+  pager.innerHTML = `<div class="tvd-page" style="align-items:center;justify-content:center;min-height:130px;display:flex"><div class="spinner"></div></div>`;
+  if (dotsWrap) dotsWrap.innerHTML = '';
+  if (totalEl) totalEl.textContent = '';
+
+  try {
+    const d = await api(`/tv/${seriesId}/season/${seasonNumber}`);
+    if (!$('#tvdPager')) return;
+
+    const episodes = (d.episodes || []).slice().sort((a, b) => (a.episode_number || 0) - (b.episode_number || 0));
+
+    if (totalEl) totalEl.textContent = `${episodes.length} episode${episodes.length === 1 ? '' : 's'}`;
+
+    if (!episodes.length) {
+      pager.innerHTML = `<div class="tvd-page"><div class="ep-empty">No episodes in this season.</div></div>`;
+      return;
+    }
+
+    const pages = [];
+    for (let i = 0; i < episodes.length; i += TV_EP_PER_PAGE) {
+      pages.push(episodes.slice(i, i + TV_EP_PER_PAGE));
+    }
+
+    pager.innerHTML = pages.map(page => `
+      <div class="tvd-page">
+        ${page.map(ep => {
+          const epNum = ep.episode_number || 0;
+          const epName = ep.name || `Episode ${epNum}`;
+          const still = ep.still_path ? img(ep.still_path, 'w300') : '';
+          const runtime = ep.runtime ? `${ep.runtime}m` : '';
+          return `<button class="tvd-ep" data-tv-ep="${epNum}">
+            <div class="tvd-ep-thumb">
+              ${still ? `<img src="${still}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+            </div>
+            <div class="tvd-ep-info">
+              <div class="tvd-ep-title">${epNum}. ${esc(epName)}</div>
+              <div class="tvd-ep-meta">${esc(runtime || '—')}</div>
+            </div>
+            <span class="tvd-ep-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+          </button>`;
+        }).join('')}
+      </div>`).join('');
+
+    if (dotsWrap) {
+      dotsWrap.innerHTML = pages.length > 1
+        ? pages.map((_, i) => `<button class="tvd-dot ${i === 0 ? 'active' : ''}" data-dot="${i}" aria-label="Page ${i + 1}"></button>`).join('')
+        : '';
+    }
+    pager.scrollLeft = 0;
+  } catch {
+    if (!$('#tvdPager')) return;
+    pager.innerHTML = `<div class="tvd-page"><div class="ep-empty">Could not load episodes.</div></div>`;
+  }
+}
+
+/* =====================================================================
+   SEASONS & EPISODES (legacy — unused now, kept for safety)
    ===================================================================== */
 function setupSeasons(seriesId, seasons) {
   const chipsEl = $('#season-chips');
@@ -1698,6 +2185,7 @@ function closeDetail() {
   stopInline();
   sheet.classList.remove('open');
   currentItem = null;
+  $('#sheetClose').style.display = '';
   document.body.classList.remove('locked');
 }
 
@@ -1806,9 +2294,11 @@ document.addEventListener('click', e => {
   if (playBtn) {
     const id   = Number(playBtn.dataset.playId);
     const type = playBtn.dataset.playType;
+    const season  = Number(playBtn.dataset.season || 1);
+    const episode = Number(playBtn.dataset.episode || 1);
 
     if (playBtn.closest('#sheetScroll')) {
-      playContent(id, type);
+      playContent(id, type, season, episode);
     } else {
       openDetail(id, type, true);
     }
