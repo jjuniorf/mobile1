@@ -32,9 +32,26 @@ img{display:block}
 }
 
 .app{
-  max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;
+  width:100%;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;
   background:var(--bg);position:relative;overflow-x:hidden;
   padding-bottom:calc(88px + env(safe-area-inset-bottom));
+}
+
+/* ================= PHONE SIZE AUTO-ADAPT ================= */
+@media (max-width:375px){
+  .grid{grid-template-columns:repeat(3,1fr);gap:14px 8px;padding:0 12px 6px}
+  .chips{padding-left:12px;padding-right:12px}
+  .chip{padding:7px 12px;font-size:12px}
+  .tvd-body{padding:12px 12px 0}
+  .tvd-tabs{padding:0 12px;gap:16px}
+  .tvd-panel{padding:12px 12px 0}
+  .tvd-play{padding:13px 14px;font-size:14px}
+  .sheet-body{padding:0 12px 40px}
+  .row-head{padding:0 12px 12px}
+  .hscroll{padding:2px 12px 6px}
+}
+@media (min-width:430px) and (max-width:480px){
+  .grid{gap:20px 12px}
 }
 
 /* ================= LOADING SCREEN ================= */
@@ -690,6 +707,7 @@ img{display:block}
 .tvd-pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .tvd-pager::-webkit-scrollbar{display:none}
 .tvd-page{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.tvd-ep-list{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding-bottom:10px}
 .tvd-ep{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px;text-align:left;width:100%;transition:transform .15s,background .2s}
 .tvd-ep:active{transform:scale(.985);background:var(--surface2)}
 .tvd-ep-thumb{flex:0 0 96px;height:58px;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1c1c26,#2b2b3a);position:relative}
@@ -741,22 +759,14 @@ body.loading-active{overflow:hidden}
 
   <!-- ============ MOVIES ============ -->
   <section class="view" id="view-movies">
-    <div class="page-head">
-      <h1>Movies</h1>
-      <p>Blockbusters &amp; hidden gems</p>
-    </div>
-    <div class="chips" id="movie-chips"></div>
+    <div class="chips" id="movie-chips" style="padding-top:calc(18px + env(safe-area-inset-top))"></div>
     <div class="grid" id="movie-grid"></div>
     <div class="sentinel" id="movie-sentinel"></div>
   </section>
 
   <!-- ============ TV ============ -->
   <section class="view" id="view-tv">
-    <div class="page-head">
-      <h1>TV Shows</h1>
-      <p>Series worth bingeing</p>
-    </div>
-    <div class="chips" id="tv-chips"></div>
+    <div class="chips" id="tv-chips" style="padding-top:calc(18px + env(safe-area-inset-top))"></div>
     <div class="grid" id="tv-grid"></div>
     <div class="sentinel" id="tv-sentinel"></div>
   </section>
@@ -1634,7 +1644,6 @@ function renderTVDetail(d, type) {
     if (d.backdrop_path) backdrops = [{ file_path: d.backdrop_path }];
     else if (d.poster_path) backdrops = [{ file_path: d.poster_path }];
   }
-  const totalImgs = backdrops.length;
 
   const galleryHTML = backdrops.map(b =>
     `<div class="tvd-slide"><img src="${img(b.file_path, 'w780')}" alt="" onerror="this.remove()"></div>`
@@ -1692,15 +1701,11 @@ function renderTVDetail(d, type) {
           <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="tvd-top-right">
-          <button class="tvd-ico-btn" data-tvd-cast aria-label="Cast">
-            <svg viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v8A1.5 1.5 0 0 1 19.5 16h-15A1.5 1.5 0 0 1 3 14.5z"/><path d="M8 20h8M12 16v4"/><path d="M8.5 10a2 2 0 1 1 4 0"/></svg>
-          </button>
           <button class="tvd-ico-btn" data-tvd-more aria-label="More">
             <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#fff" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="#fff" stroke="none"/></svg>
           </button>
         </div>
       </div>
-      <div class="tvd-counter" id="tvdCounter" ${totalImgs > 1 ? '' : 'hidden'}>1/${totalImgs || 1}</div>
     </div>
 
     <div class="tvd-body">
@@ -1776,8 +1781,7 @@ function renderTVDetail(d, type) {
         </div>
         <span class="tvd-ep-total" id="tvdEpTotal"></span>
       </div>
-      <div class="tvd-dots" id="tvdDots"></div>
-      <div class="tvd-pager" id="tvdPager"></div>
+      <div class="tvd-ep-list" id="tvdEpList"></div>
     </div>
 
     <div class="tvd-panel" data-tvd-panel="more" hidden>
@@ -1797,16 +1801,6 @@ function renderTVDetail(d, type) {
   </div>`;
 
   /* ---------- wiring ---------- */
-  const gallery = $('#tvdGallery', sheetScroll);
-  const counter = $('#tvdCounter', sheetScroll);
-  if (gallery && counter && totalImgs > 1) {
-    gallery.addEventListener('scroll', () => {
-      const w = gallery.clientWidth || 1;
-      const i = Math.min(totalImgs, Math.round(gallery.scrollLeft / w) + 1);
-      counter.textContent = i + '/' + totalImgs;
-    }, { passive: true });
-  }
-
   const rm = $('#tvdReadMore', sheetScroll);
   if (rm) rm.addEventListener('click', () => {
     const desc = $('#tvdDesc', sheetScroll);
@@ -1828,8 +1822,6 @@ function renderTVDetail(d, type) {
 
   const closeBtn = $('[data-tvd-close]', sheetScroll);
   if (closeBtn) closeBtn.addEventListener('click', closeDetail);
-  const castBtn = $('[data-tvd-cast]', sheetScroll);
-  if (castBtn) castBtn.addEventListener('click', () => toast('Casting is not available'));
   const moreBtn = $('[data-tvd-more]', sheetScroll);
   if (moreBtn) moreBtn.addEventListener('click', () => toast('More options coming soon'));
 
@@ -1876,24 +1868,9 @@ function renderTVDetail(d, type) {
     });
   }
 
-  const pager = $('#tvdPager', sheetScroll);
-  const dotsWrap = $('#tvdDots', sheetScroll);
-
-  if (pager && dotsWrap) {
-    pager.addEventListener('scroll', () => {
-      const w = pager.clientWidth || 1;
-      const idx = Math.round(pager.scrollLeft / w);
-      dotsWrap.querySelectorAll('.tvd-dot').forEach((dot, i) => dot.classList.toggle('active', i === idx));
-    }, { passive: true });
-
-    dotsWrap.addEventListener('click', e => {
-      const dot = e.target.closest('[data-dot]');
-      if (!dot) return;
-      const i = Number(dot.dataset.dot);
-      pager.scrollTo({ left: i * pager.clientWidth, behavior: 'smooth' });
-    });
-
-    pager.addEventListener('click', e => {
+  const epList = $('#tvdEpList', sheetScroll);
+  if (epList) {
+    epList.addEventListener('click', e => {
       const ep = e.target.closest('[data-tv-ep]');
       if (!ep) return;
       const epNum = Number(ep.dataset.tvEp);
@@ -1903,69 +1880,51 @@ function renderTVDetail(d, type) {
 
   if (usableSeasons.length) {
     loadEpisodesForSeason(item.id, firstSeasonNum);
-  } else if (pager) {
-    pager.innerHTML = `<div class="tvd-page"><div class="ep-empty">No episodes available.</div></div>`;
+  } else if (epList) {
+    epList.innerHTML = `<div class="ep-empty">No episodes available.</div>`;
   }
 }
 
 async function loadEpisodesForSeason(seriesId, seasonNumber) {
-  const pager = $('#tvdPager');
-  const dotsWrap = $('#tvdDots');
+  const listEl = $('#tvdEpList');
   const totalEl = $('#tvdEpTotal');
-  if (!pager) return;
+  if (!listEl) return;
 
-  pager.scrollLeft = 0;
-  pager.innerHTML = `<div class="tvd-page" style="align-items:center;justify-content:center;min-height:130px;display:flex"><div class="spinner"></div></div>`;
-  if (dotsWrap) dotsWrap.innerHTML = '';
+  listEl.innerHTML = `<div style="display:grid;place-items:center;padding:24px"><div class="spinner"></div></div>`;
   if (totalEl) totalEl.textContent = '';
 
   try {
     const d = await api(`/tv/${seriesId}/season/${seasonNumber}`);
-    if (!$('#tvdPager')) return;
+    if (!$('#tvdEpList')) return;
 
     const episodes = (d.episodes || []).slice().sort((a, b) => (a.episode_number || 0) - (b.episode_number || 0));
 
     if (totalEl) totalEl.textContent = `${episodes.length} episode${episodes.length === 1 ? '' : 's'}`;
 
     if (!episodes.length) {
-      pager.innerHTML = `<div class="tvd-page"><div class="ep-empty">No episodes in this season.</div></div>`;
+      listEl.innerHTML = `<div class="ep-empty">No episodes in this season.</div>`;
       return;
     }
 
-    const pages = [];
-    for (let i = 0; i < episodes.length; i += TV_EP_PER_PAGE) {
-      pages.push(episodes.slice(i, i + TV_EP_PER_PAGE));
-    }
-
-    pager.innerHTML = pages.map(page => `
-      <div class="tvd-page">
-        ${page.map(ep => {
-          const epNum = ep.episode_number || 0;
-          const epName = ep.name || `Episode ${epNum}`;
-          const still = ep.still_path ? img(ep.still_path, 'w300') : '';
-          const runtime = ep.runtime ? `${ep.runtime}m` : '';
-          return `<button class="tvd-ep" data-tv-ep="${epNum}">
-            <div class="tvd-ep-thumb">
-              ${still ? `<img src="${still}" alt="" loading="lazy" onerror="this.remove()">` : ''}
-            </div>
-            <div class="tvd-ep-info">
-              <div class="tvd-ep-title">${epNum}. ${esc(epName)}</div>
-              <div class="tvd-ep-meta">${esc(runtime || '—')}</div>
-            </div>
-            <span class="tvd-ep-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
-          </button>`;
-        }).join('')}
-      </div>`).join('');
-
-    if (dotsWrap) {
-      dotsWrap.innerHTML = pages.length > 1
-        ? pages.map((_, i) => `<button class="tvd-dot ${i === 0 ? 'active' : ''}" data-dot="${i}" aria-label="Page ${i + 1}"></button>`).join('')
-        : '';
-    }
-    pager.scrollLeft = 0;
+    listEl.innerHTML = episodes.map(ep => {
+      const epNum = ep.episode_number || 0;
+      const epName = ep.name || `Episode ${epNum}`;
+      const still = ep.still_path ? img(ep.still_path, 'w300') : '';
+      const runtime = ep.runtime ? `${ep.runtime}m` : '';
+      return `<button class="tvd-ep" data-tv-ep="${epNum}">
+        <div class="tvd-ep-thumb">
+          ${still ? `<img src="${still}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+        </div>
+        <div class="tvd-ep-info">
+          <div class="tvd-ep-title">${epNum}. ${esc(epName)}</div>
+          <div class="tvd-ep-meta">${esc(runtime || '—')}</div>
+        </div>
+        <span class="tvd-ep-play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+      </button>`;
+    }).join('');
   } catch {
-    if (!$('#tvdPager')) return;
-    pager.innerHTML = `<div class="tvd-page"><div class="ep-empty">Could not load episodes.</div></div>`;
+    if (!$('#tvdEpList')) return;
+    listEl.innerHTML = `<div class="ep-empty">Could not load episodes.</div>`;
   }
 }
 
