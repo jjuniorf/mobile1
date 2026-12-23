@@ -1509,9 +1509,9 @@ async function openDetail(id, type, autoPlay = false) {
   try {
     const append = type === 'tv'
       ? 'recommendations,credits,content_ratings,images'
-      : 'recommendations';
+      : 'recommendations,credits,images,release_dates';
     const params = { append_to_response: append };
-    if (type === 'tv') params.include_image_language = 'en,null';
+    params.include_image_language = 'en,null';
 
     const d = await api(`/${type}/${id}`, params);
     renderDetail(d, type);
@@ -1526,57 +1526,141 @@ async function openDetail(id, type, autoPlay = false) {
 
 function renderDetail(d, type) {
   if (type === 'tv') { renderTVDetail(d, type); return; }
-  $('#sheetClose').style.display = '';
+  renderMovieDetail(d, type);
+}
 
-  currentItem = norm(d, type);
-  const item = currentItem;
+/* =====================================================================
+   MOVIE DETAIL (same UI style as TV detail)
+   ===================================================================== */
+function renderMovieDetail(d, type) {
+  $('#sheetClose').style.display = 'none';
 
-  const backdrop = img(d.backdrop_path, 'w780') || img(d.poster_path, 'w780');
+  const item = norm(d, type);
+  currentItem = item;
+
+  const year = item.year;
+
+  const rd = (d.release_dates && d.release_dates.results) || [];
+  const usRel = rd.find(r => r.iso_3166_1 === 'US') || rd[0];
+  let ratingPill = '';
+  if (usRel && Array.isArray(usRel.release_dates)) {
+    const cert = usRel.release_dates.find(x => x.certification);
+    if (cert) ratingPill = cert.certification;
+  }
+
+  const runtimeMin = d.runtime || 0;
+  let runtimeLabel = '';
+  if (runtimeMin) {
+    const h = Math.floor(runtimeMin / 60);
+    const m = runtimeMin % 60;
+    runtimeLabel = h ? `${h}h ${m}m` : `${m}m`;
+  }
+
   const genres = (d.genres || []).map(g => g.name);
+  const cast = ((d.credits && d.credits.cast) || []).slice(0, 8).map(c => c.name);
+  const directors = ((d.credits && d.credits.crew) || [])
+    .filter(c => c.job === 'Director')
+    .map(c => c.name);
+  const overview = item.overview || 'No overview available.';
   const on = isFav(item.id, item.type);
-  const seasons = (type === 'tv' && d.number_of_seasons)
-    ? `${d.number_of_seasons} Season${d.number_of_seasons > 1 ? 's' : ''}` : '';
+  const showReadMore = overview.length > 160;
+
+  const imgs = d.images || {};
+  let backdrops = (imgs.backdrops || []).filter(b => b && b.file_path);
+  backdrops.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+  backdrops = backdrops.slice(0, 8);
+  if (!backdrops.length) {
+    if (d.backdrop_path) backdrops = [{ file_path: d.backdrop_path }];
+    else if (d.poster_path) backdrops = [{ file_path: d.poster_path }];
+  }
+
+  const galleryHTML = backdrops.map(b =>
+    `<div class="tvd-slide"><img src="${img(b.file_path, 'w780')}" alt="" onerror="this.remove()"></div>`
+  ).join('');
+
+  const logos = (imgs.logos || []).filter(l => l && l.file_path);
+  let logoPath = '';
+  if (logos.length) {
+    const en = logos.find(l => l.iso_639_1 === 'en') || logos.find(l => !l.iso_639_1) || logos[0];
+    logoPath = en.file_path;
+  }
+  const logoHTML = logoPath
+    ? `<img class="tvd-logo" src="${img(logoPath, 'w500')}" alt="${esc(item.title)}" onerror="this.remove()">`
+    : `<div class="tvd-title-overlay">${esc(item.title)}</div>`;
 
   const recs = ((d.recommendations && d.recommendations.results) || [])
     .slice(0, 12)
-    .map(r => norm(r, type));
-
-  const hasSeasons = type === 'tv' && Array.isArray(d.seasons) && d.seasons.length > 0;
-  const playLabel = type === 'tv' ? 'Watch S1 E1' : 'Watch Now';
+    .map(r => norm(r, 'movie'));
 
   const sandboxAttr = POPUP_SHIELD
     ? 'sandbox="allow-scripts allow-same-origin allow-forms allow-orientation-lock allow-presentation"'
     : '';
 
+  const detailRows = [];
+  if (d.original_title && d.original_title !== item.title) detailRows.push(['Original title', d.original_title]);
+  if (d.status) detailRows.push(['Status', d.status]);
+  if (d.release_date) detailRows.push(['Release date', formatDate(d.release_date)]);
+  if (runtimeLabel) detailRows.push(['Runtime', runtimeLabel]);
+  if (d.budget) detailRows.push(['Budget', '$' + Number(d.budget).toLocaleString('en-US')]);
+  if (d.revenue) detailRows.push(['Revenue', '$' + Number(d.revenue).toLocaleString('en-US')]);
+  const comps = (d.production_companies || []).map(c => c.name).slice(0, 3).join(', ');
+  if (comps) detailRows.push(['Production', comps]);
+  if (d.origin_country && d.origin_country.length) detailRows.push(['Country', d.origin_country.join(', ')]);
+  if (d.original_language) detailRows.push(['Language', String(d.original_language).toUpperCase()]);
+
   sheetScroll.innerHTML = `
-    <div class="sheet-hero">
-      ${backdrop ? `<img src="${backdrop}" alt="" onerror="this.remove()">` : ''}
+  <div class="tv-detail">
+    <div class="tvd-hero">
+      <div class="tvd-gallery" id="tvdGallery">${galleryHTML}</div>
+      ${logoHTML}
+      <div class="tvd-topbar">
+        <button class="tvd-ico-btn" data-tvd-close aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="tvd-top-right">
+          <button class="tvd-ico-btn" data-tvd-more aria-label="More">
+            <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3" fill="#fff" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#fff" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="#fff" stroke="none"/></svg>
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="sheet-body">
-      <h2>${esc(item.title)}</h2>
 
-      <div class="meta-row">
-        ${item.year ? `<span class="pill">${item.year}</span>` : ''}
-        <span class="pill">${type === 'movie' ? 'Movie' : 'TV Series'}</span>
-        ${seasons ? `<span class="pill">${seasons}</span>` : ''}
-        <span class="pill gold">★ ${fmt(item.rating)}</span>
+    <div class="tvd-body">
+      <div class="tvd-meta">
+        ${year ? `<span class="tvd-year">${esc(year)}</span>` : ''}
+        ${ratingPill ? `<span class="tvd-badge">${esc(ratingPill)}</span>` : ''}
+        ${runtimeLabel ? `<span>${esc(runtimeLabel)}</span>` : ''}
+        <span class="tvd-star">★ ${fmt(item.rating)}</span>
+        <span class="tvd-badge hd">HD</span>
+        <span class="tvd-badge hd">CC</span>
+        <span class="tvd-divider"></span>
+        <span class="tvd-awards">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e8c15a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4.5a4 4 0 0 1-8 0z"/><path d="M8 5H5v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3"/><path d="M12 13v3.5M9.5 20h5M10.2 16.5h3.6v3.5h-3.6z"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#e8c15a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/></svg>
+        </span>
       </div>
 
-      ${genres.length ? `<div class="genres">${genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
+      ${genres.length ? `<div class="tvd-genres">${genres.map(g => `<span>${esc(g)}</span>`).join('')}</div>` : ''}
 
-      <p class="desc">${esc(item.overview) || 'No overview available.'}</p>
+      <button class="tvd-play" id="moviePlayBtn" data-play-id="${item.id}" data-play-type="movie">
+        <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <span>Play Movie</span>
+      </button>
 
-      <div class="sheet-actions">
-        <button class="btn-main" data-play-id="${item.id}" data-play-type="${type}">
-          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
-          ${playLabel}
-        </button>
-        <button class="btn-round ${on ? 'on' : ''}" data-fav-sheet aria-label="Favorite">
-          <svg viewBox="0 0 24 24"><path d="M12 20.2s-7.4-4.6-7.4-9.4A4.1 4.1 0 0 1 12 7.8a4.1 4.1 0 0 1 7.4 3c0 4.8-7.4 9.4-7.4 9.4z"/></svg>
+      <p class="tvd-desc ${showReadMore ? 'clamped' : ''}" id="tvdDesc">${esc(overview)}</p>
+      ${showReadMore ? `<button class="tvd-readmore" id="tvdReadMore">Read more</button>` : ''}
+
+      ${cast.length ? `<p class="tvd-cast"><b>Cast</b> ${esc(cast.join(', '))}</p>` : ''}
+      ${directors.length ? `<p class="tvd-created"><b>Directed by</b> ${esc(directors.join(', '))}</p>` : ''}
+
+      <div class="tvd-actions">
+        <button class="tvd-mylist ${on ? 'on' : ''}" data-fav-sheet>
+          <svg class="ml-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <svg class="ml-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+          <span>My List</span>
         </button>
       </div>
 
-      <!-- INLINE VIDEO PLAYER (hidden until user hits play) -->
       <div class="inline-player" id="inlinePlayer" hidden>
         <div class="inline-player-frame">
           <iframe id="embedFrame"
@@ -1593,23 +1677,55 @@ function renderDetail(d, type) {
             <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
         </div>
-        <!-- Server switcher (rendered dynamically once playing) -->
         <div class="server-bar" id="serverBar"></div>
       </div>
+    </div>
 
-      ${hasSeasons ? `
-        <div class="seasons-section">
-          <h3 class="more-h">Episodes <span class="ep-count" id="epCount"></span></h3>
-          <div class="chips season-chips" id="season-chips"></div>
-          <div id="episode-list" class="episode-list-wrapper"></div>
-        </div>
-      ` : ''}
+    <div class="tvd-tabs" id="tvdTabs">
+      <button class="tvd-tab active" data-tvd-tab="more">More Like This</button>
+      <button class="tvd-tab" data-tvd-tab="details">Details</button>
+    </div>
 
-      ${recs.length ? `<h3 class="more-h">More like this</h3>
-        <div class="hscroll" style="padding-left:0;padding-right:0">${recs.map(cardHTML).join('')}</div>` : ''}
-    </div>`;
+    <div class="tvd-panel" data-tvd-panel="more">
+      ${recs.length
+        ? `<div class="tvd-recs">${recs.map(cardHTML).join('')}</div>`
+        : `<div class="ep-empty">No recommendations.</div>`}
+    </div>
 
-  if (hasSeasons) setupSeasons(d.id, d.seasons);
+    <div class="tvd-panel" data-tvd-panel="details" hidden>
+      ${detailRows.length
+        ? `<div class="tvd-detail-list">${detailRows.map(([k, v]) =>
+            `<div class="tvd-detail-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`
+        : `<div class="ep-empty">No extra details.</div>`}
+    </div>
+
+    <div style="height:46px"></div>
+  </div>`;
+
+  /* ---------- wiring ---------- */
+  const rm = $('#tvdReadMore', sheetScroll);
+  if (rm) rm.addEventListener('click', () => {
+    const desc = $('#tvdDesc', sheetScroll);
+    if (!desc) return;
+    const clamped = desc.classList.toggle('clamped');
+    rm.textContent = clamped ? 'Read more' : 'Read less';
+  });
+
+  const tabsEl = $('#tvdTabs', sheetScroll);
+  if (tabsEl) {
+    tabsEl.addEventListener('click', e => {
+      const b = e.target.closest('[data-tvd-tab]');
+      if (!b) return;
+      tabsEl.querySelectorAll('.tvd-tab').forEach(t => t.classList.toggle('active', t === b));
+      const name = b.dataset.tvdTab;
+      $$('.tvd-panel', sheetScroll).forEach(p => { p.hidden = p.dataset.tvdPanel !== name; });
+    });
+  }
+
+  const closeBtn = $('[data-tvd-close]', sheetScroll);
+  if (closeBtn) closeBtn.addEventListener('click', closeDetail);
+  const moreBtn = $('[data-tvd-more]', sheetScroll);
+  if (moreBtn) moreBtn.addEventListener('click', () => toast('More options coming soon'));
 }
 
 /* =====================================================================
